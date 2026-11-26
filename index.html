@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contrast & Spatial Resolution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE: calm, clear study guide for a radiography student; short sentences, exam-focused.
+   IDEA: a radiology lightbox — dark film panels pinned on a bright white viewer.
+   PICTURE: a live step-wedge "film" whose window width slider shows short vs long grayscale.
+   COLOUR and TYPE: white viewer, film-black panels, clinical blue #2f6fdb, artifact red #d9363e; Archivo + Atkinson Hyperlegible.
+   LAYOUT: hero film demo, sticky section links, topic cards with key-note callouts, then two exams. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--panel:light-dark(#f3f5f8,#171b21);--ink:light-dark(#14181d,#e9edf2);--mute:light-dark(#55606d,#9aa6b3);--line:light-dark(#dde2e8,#2a313a);--film:#0c0f13;--blue:light-dark(#2f6fdb,#7aa7ff);--red:light-dark(#c62f37,#ff7b82);--ok:light-dark(#1d7f4e,#5fd39a);--noteb:light-dark(#fff3f3,#2a1719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,6vw,52px);font-weight:800}h2{font-size:clamp(26px,4vw,36px);font-weight:800}h3{font-size:20px;font-weight:600;margin-top:1.4em}
+p{margin:.4em 0 .8em}ul{padding-left:1.2em;margin:.3em 0 .8em}li{margin:.25em 0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+.hero{background:var(--film);color:#eef2f6}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero p{color:#b8c2cc;max-width:34em}
+.lead b{color:#fff}
+.viewer{background:#f7f9fb;border-radius:14px;padding:14px;box-shadow:0 0 0 6px #262c33,0 20px 50px #0008}
+.wedge{display:grid;grid-template-columns:repeat(12,1fr);height:clamp(150px,22vw,220px);border-radius:6px;overflow:hidden}
+.wedge div{transition:background .25s}
+.ctl{color:#14181d;margin-top:12px;font-size:15px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:#2f6fdb}
+.readout{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:#3b4652}
+.readout strong{color:#c62f37}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1140px;margin:0 auto}
+.scroll a{flex:none;padding:9px 14px;border-radius:99px;color:var(--ink);text-decoration:none;font-size:15px;border:1px solid var(--line)}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--blue);color:var(--blue)}
+.scroll a.ex{background:var(--blue);color:#fff;border-color:var(--blue)}
+@media(min-width:900px){nav{position:sticky}}
+section.topic{border-top:1px solid var(--line)}
+.src{font-size:14px;color:var(--mute);margin-bottom:.6em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:12px 0}
+.card{background:var(--panel);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+.note{background:var(--noteb);border-left:4px solid var(--red);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+.note b:first-child{color:var(--red);display:block;margin-bottom:2px}
+.formula{font-family:Archivo,sans-serif;font-weight:600;font-size:19px;background:var(--panel);border-radius:10px;padding:10px 14px;margin:8px 0;display:inline-block}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-family:Archivo,sans-serif;font-weight:600;background:var(--panel)}
+.up{color:var(--ok);font-weight:700}.dn{color:var(--red);font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.calc label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input[type=number],textarea{font:16px "Atkinson Hyperlegible",sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.opt:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.calcout{margin-top:10px;font-size:17px}
+.exam{background:var(--panel)}
+.q{background:var(--bg);border-radius:12px;padding:16px 18px;margin:12px 0;border:1px solid var(--line)}
+.q p{font-weight:700;margin-top:0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid var(--line);margin:6px 0;cursor:pointer;min-height:44px}
+.opt input{margin-top:5px;width:18px;height:18px;accent-color:var(--blue);flex:none}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.why{display:none;font-size:15px;color:var(--mute);margin-top:6px}.done .why{display:block}
+button{font:700 16px Archivo,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.score{font:800 22px Archivo,sans-serif}
+.model{display:none;margin-top:10px;border-left:4px solid var(--ok);padding:8px 12px;background:color-mix(in srgb,var(--ok) 8%,transparent);border-radius:0 8px 8px 0;font-size:16px}
+.model.show{display:block}
+.self{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}.model.show+.self{display:flex}
+.self button{font-size:14px;min-height:40px;padding:6px 12px}
+.self button[aria-pressed=true]{outline:3px solid var(--ink)}
+h3.part{margin-top:1.6em;border-bottom:2px solid var(--blue);padding-bottom:4px}
+.tq{background:var(--panel);border-radius:14px;padding:6px clamp(12px,2vw,20px) 4px;margin-top:24px}
+footer{color:var(--mute);font-size:14px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wedge div{transition:none}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Contrast &amp; spatial resolution, made simple</h1>
+   <p class="lead">Everything from the ebook plus the <b>Receptor Errors</b> and <b>Processing Errors</b> videos, in short notes. Red boxes are the points most likely to be examined. Two practice exams are at the end.</p>
+   <p>Try it: drag the window width. A narrow window gives few grays (high contrast, <i>short scale</i>). A wide window gives many grays (low contrast, <i>long scale</i>).</p>
+  </div>
+  <div class="viewer" aria-label="Interactive grayscale demo">
+   <div class="wedge" id="wedge"></div>
+   <div class="ctl">
+    <label for="ww">Window width <span id="wwv"></span></label>
+    <input type="range" id="ww" min="2" max="24" value="12">
+    <div class="readout"><span>Contrast: <strong id="ct"></strong></span><span>Grayscale: <strong id="gs"></strong></span></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#contrast">Contrast</a><a href="#factors">Contrast factors</a><a href="#subject">Subject contrast</a><a href="#digital">Digital processing</a><a href="#spatial">Spatial resolution</a><a href="#patient">Patient factors</a><a href="#geometry">Geometry</a><a href="#receptor">Receptor</a><a href="#matrix">Matrix &amp; monitors</a><a href="#distortion">Distortion</a><a href="#v-receptor">Video: receptor errors</a><a href="#v-processing">Video: processing errors</a><a class="ex" href="#exam1">Exam 1</a><a class="ex" href="#exam2">Exam 2</a>
+</div></nav>
+
+<main>
+<section class="band topic" id="contrast"><div class="wrap">
+ <h2>1. Contrast and grayscale</h2>
+ <p><b>Image contrast</b> is the visible difference in brightness between two areas next to each other. The right amount of contrast is needed to see the anatomy and make a diagnosis.</p>
+ <div class="grid2">
+  <div class="card"><h3>High contrast = short scale</h3><ul><li>Big brightness difference between areas</li><li>Few grays, lots of black and white</li><li>Structures are easy to see</li></ul></div>
+  <div class="card"><h3>Low contrast = long scale</h3><ul><li>Small brightness difference</li><li>Many grays, little black and white</li><li>No contrast at all = everything the same gray</li></ul></div>
+ </div>
+ <p><b>Grayscale</b> is the total number of brightness levels visible in the image.</p>
+ <div class="note"><b>Remember</b>Contrast and grayscale are <u>inverse</u>: more contrast means a shorter grayscale. Low contrast means a long scale, and high contrast means a short scale.</div>
+ <p><i>Analogy:</i> a long scale is like hearing many soft, similar sounds on a radio. A short scale keeps only the loud signal (white) and the dead air (black).</p>
+ <div class="tq" data-t="contrast"></div>
+</div></section>
+
+<section class="band topic" id="factors"><div class="wrap">
+ <h2>2. What controls contrast</h2>
+ <p>Three groups affect contrast: <b>procedural</b> factors (what the technologist picks), <b>patient</b> factors (subject contrast) and <b>digital</b> factors (computer processing).</p>
+ <div class="note"><b>Key exam point</b>In digital radiography, <u>computer processing</u> is the most important factor controlling image contrast. kVp, grids and collimation have only a small effect.</div>
+ <h3>Procedural factors</h3>
+ <table class="stack"><thead><tr><th>Factor</th><th>What happens</th><th>Effect on contrast</th></tr></thead><tbody>
+  <tr><td>kVp</td><td>Too high kVp over-penetrates the part, so signal differences become small. Higher kVp also makes more scatter, which acts like a fog.</td><td>Higher kVp <span class="dn">lowers</span> contrast a little. Lower kVp <span class="up">raises</span> it slightly. The effect is tiny in digital systems.</td></tr>
+  <tr><td>Grids</td><td>Sit between patient and receptor and absorb scatter. They do <u>not</u> reduce scatter production in the patient.</td><td>Remove scatter, so contrast <span class="up">increases</span>. That is the reason grids are used.</td></tr>
+  <tr><td>Grid ratio</td><td>A higher ratio lets less scatter reach the receptor.</td><td>Contrast <span class="up">increases</span>, but technique and <span class="dn">patient dose increase</span>.</td></tr>
+  <tr><td>Collimation</td><td>The operator's collimation choice also affects contrast.</td><td>Tighter field means less scatter. Poor collimation can also cause processing errors (section 12).</td></tr>
+ </tbody></table>
+ <div class="tq" data-t="factors"></div>
+</div></section>
+
+<section class="band topic" id="subject"><div class="wrap">
+ <h2>3. Subject contrast (patient factor)</h2>
+ <p><b>Subject contrast</b> is the size of the signal difference in the remnant beam. It comes from tissues absorbing different amounts of radiation (differential attenuation).</p>
+ <div class="grid2">
+  <div class="card"><h3>High subject contrast: chest</h3><p>Air-filled lungs (high signal), muscle and heart (lower signal) and bone (very low signal) are all very different.</p></div>
+  <div class="card"><h3>Low subject contrast: abdomen</h3><p>The organs have similar densities and absorb about the same amount of radiation.</p></div>
+ </div>
+ <table class="stack"><thead><tr><th>Condition</th><th>Subject contrast</th><th>Why</th></tr></thead><tbody>
+  <tr><td>Obesity / large patient</td><td class="dn">Decreases</td><td>Absorption becomes more and more the same everywhere</td></tr>
+  <tr><td>Ascites</td><td class="dn">Decreases</td><td>Extra fluid makes tissues look alike</td></tr>
+  <tr><td>Pneumonia</td><td class="dn">Decreases</td><td>Fluid in the lungs</td></tr>
+  <tr><td>Aspiration / pleural effusion</td><td class="dn">Decreases</td><td>Fluid makes lungs look like surrounding tissue</td></tr>
+  <tr><td>Bowel obstruction</td><td class="up">Increases</td><td>Lots of gas in the intestines</td></tr>
+  <tr><td>COPD</td><td class="up">Increases</td><td>More air in the lungs</td></tr>
+  <tr><td>Pneumothorax</td><td class="up">Increases</td><td>Air in the pleural space</td></tr>
+  <tr><td>Contrast media (iodine, barium, air)</td><td class="up">Increases</td><td>Used on purpose. For example, barium in an enema makes the large bowel absorb more.</td></tr>
+ </tbody></table>
+ <div class="note"><b>Remember</b>Subject contrast becomes image contrast, but only <u>approximately</u>. The computer measures the signal differences and still produces the ideal contrast, even when subject contrast is very low or very high. <i>Analogy:</i> the ingredients are subject contrast, and the chef is computer processing.</div>
+ <div class="tq" data-t="subject"></div>
+</div></section>
+
+<section class="band topic" id="digital"><div class="wrap">
+ <h2>4. Digital processing: histogram, LUT, windowing, GSDF</h2>
+ <p>Digital factors happen inside the computer <u>after</u> the exposure. They often override procedural and patient factors.</p>
+ <div class="grid2">
+  <div class="card"><h3>a. Histogram analysis</h3><p>The histogram is a graph of all exposure values the detector received. The computer finds the <b>values of interest (VOI)</b>, which represent the anatomy. It ignores air outside the body and the collimated edges so they are left out of the grayscale.</p></div>
+  <div class="card"><h3>b. Lookup table (LUT)</h3><p>A mathematical process that turns <b>low-contrast raw data</b> into <b>high-contrast image data</b> ready for display. The operator must pick the correct protocol (e.g. "chest", "knee").</p></div>
+  <div class="card"><h3>c. Windowing (post-processing)</h3><p>Done in PACS, usually by the radiologist. <b>Window width = contrast</b>.</p><ul><li>Narrower width: less gray, <span class="up">more contrast</span></li><li>Wider width: more gray, <span class="dn">less contrast</span></li></ul><p>It changes only the display, <u>not</u> the image data in the file.</p></div>
+  <div class="card"><h3>d. Monitor calibration (GSDF)</h3><p>The <b>Grayscale Standard Display Function</b> is the calibration that makes every PACS monitor show the same image with the same contrast.</p></div>
+ </div>
+ <div class="note"><b>Remember</b>Using the wrong histogram protocol gives the wrong VOI and the wrong LUT, which produces an image with inappropriate contrast. Digital factors work like a "digital editor" for the raw X-ray data.</div>
+ <div class="tq" data-t="digital"></div>
+</div></section>
+
+<section class="band topic" id="spatial"><div class="wrap">
+ <h2>5. Spatial resolution</h2>
+ <p><b>Spatial resolution</b> is the structural sharpness (detail) <u>recorded</u> in the image. It is the ability to show two very close objects as separate, for example a tiny fracture line.</p>
+ <ul><li>High spatial resolution = high detail, high sharpness, low blur</li><li>Low spatial resolution = blurry edges</li><li>Sharpness and blur are <b>inverse</b></li></ul>
+ <div class="note"><b>Key exam points</b>Spatial resolution is measured in <u>line pairs per millimetre (lp/mm)</u> using a line-pair test device. It is the detail <i>recorded</i>, not necessarily the detail visible: scatter or poor contrast can hide good detail. Contrast is a separate image quality factor.</div>
+ <h3>Five factor groups</h3>
+ <table class="stack"><thead><tr><th>Group</th><th>Includes</th></tr></thead><tbody>
+  <tr><td>1. Patient</td><td>OID, patient size, pathology, movement</td></tr>
+  <tr><td>2. Beam geometry</td><td>SID, OID, effective focal spot size (these control penumbra)</td></tr>
+  <tr><td>3. Image receptor</td><td>DEL size, DEL pitch, fill factor</td></tr>
+  <tr><td>4. Digital image</td><td>Pixel size, matrix size</td></tr>
+  <tr><td>5. Digital display</td><td>Monitor pixel size, pixel pitch, matrix size</td></tr>
+ </tbody></table>
+ <div class="note"><b>Best possible sharpness</b>Large SID + small OID + small focal spot + no angle on the tube, object or receptor.</div>
+ <p><i>Analogy:</i> spatial resolution is like a high-definition photo. A sharp photo lets you see single strands of hair or tiny text, while a low-resolution one blurs them into smudges, so two close objects can't be told apart.</p>
+ <div class="tq" data-t="spatial"></div>
+</div></section>
+
+<section class="band topic" id="patient"><div class="wrap">
+ <h2>6. Patient factors and sharpness</h2>
+ <div class="grid2">
+  <div class="card"><h3>OID</h3><p>Put the part as close to the receptor as possible. Short OID gives less penumbra and less magnification. PA chest shows the heart sharpest (heart closest to IR). AP thoracic spine puts the spine closer than PA does.</p></div>
+  <div class="card"><h3>Patient size</h3><p>Extra soft tissue pushes bones and organs away from the receptor, so the effective OID rises and resolution falls, even with skin touching the IR.</p></div>
+  <div class="card"><h3>Pathology</h3><p>A broken bone or a swollen joint can stop the part lying flat, which raises OID. To compensate, <b>increase SID</b>. That is why the lateral C-spine is taken at a <b>72-inch SID</b>.</p></div>
+  <div class="card"><h3>Movement</h3><p>One of the most common causes of blur (motion blur). Fix it by giving clear instructions (hold still, hold breath), immobilizing (e.g. infants) and, most effective for all movement, <b>decreasing exposure time</b>.</p></div>
+ </div>
+ <div class="tq" data-t="patient"></div>
+</div></section>
+
+<section class="band topic" id="geometry"><div class="wrap">
+ <h2>7. Geometric factors</h2>
+ <table class="stack"><thead><tr><th>Change</th><th>Penumbra (blur)</th><th>Spatial resolution</th><th>Magnification</th></tr></thead><tbody>
+  <tr><td>Increase SID</td><td class="up">Decreases</td><td class="up">Increases</td><td class="up">Decreases</td></tr>
+  <tr><td>Decrease OID</td><td class="up">Decreases</td><td class="up">Increases</td><td class="up">Decreases</td></tr>
+  <tr><td>Increase SOD</td><td class="up">Decreases</td><td class="up">Increases</td><td class="up">Decreases</td></tr>
+  <tr><td>Small focal spot</td><td class="up">Decreases</td><td class="up">Increases</td><td>No direct effect</td></tr>
+  <tr><td>Add angle (tube/part/IR)</td><td class="dn">Increases</td><td class="dn">Decreases</td><td>Shape distortion</td></tr>
+ </tbody></table>
+ <p>Limits: a large SID needs bigger exposures and more room. The small filament has a lower heat capacity, so it can't be used for large exposures on large body parts. Angulation effectively increases OID.</p>
+ <div class="formula">Focal spot blur = (focal spot size × OID) ÷ SOD</div><br>
+ <div class="formula">SOD = SID − OID</div>
+ <div class="note"><b>Remember</b>Penumbra is the geometric blur in the image. Focal spot blur <i>is</i> the penumbra.</div>
+ <p><i>Analogy:</i> geometry works like a projector. The distances (SID, OID) and the size of the light source (focal spot) control how sharp the shadow is (spatial resolution) and how big it is (magnification). Tilting the light or the screen is like angulation, which causes shape distortion.</p>
+ <div class="tq" data-t="geometry"></div>
+</div></section>
+
+<section class="band topic" id="receptor"><div class="wrap">
+ <h2>8. Image receptor factors</h2>
+ <p>The receptor is a matrix of tiny <b>detector elements (DELs)</b> that measure the remnant beam.</p>
+ <table class="stack"><thead><tr><th>Factor</th><th>Meaning</th><th>Best for resolution</th></tr></thead><tbody>
+  <tr><td>DEL size</td><td>Physical size of each DEL. A detail smaller than a DEL is averaged and lost.</td><td>Very small (e.g. 10 µm)</td></tr>
+  <tr><td>DEL pitch</td><td>Distance from one DEL to the next</td><td>Very small (small gaps)</td></tr>
+  <tr><td>Fill factor</td><td>Fraction of the DEL surface that is X-ray sensitive</td><td>Large (close to 100%)</td></tr>
+ </tbody></table>
+ <div class="note"><b>Remember</b>All three are permanent features of the receptor. The operator <u>cannot</u> change them. <i>Analogy:</i> a fishing net with tiny threads, packed tightly, every thread sensitive.</div>
+ <div class="tq" data-t="receptor"></div>
+</div></section>
+
+<section class="band topic" id="matrix"><div class="wrap">
+ <h2>9. Matrix, pixels and display monitors</h2>
+ <p>There are three matrices: the <b>receptor</b> (DELs), the <b>digital image</b> (pixels, the stored file) and the <b>monitor</b> (light-emitting pixels). Each pixel shows one shade of gray (brightness level), which matches the radiation absorbed by that area. Normally the pixels are so tiny that you can't see a single pixel.</p>
+ <table class="stack"><thead><tr><th>Matrix</th><th>Pixel size</th><th>Spatial resolution</th></tr></thead><tbody>
+  <tr><td>40 × 40</td><td>Very large</td><td>Very low</td></tr><tr><td>512 × 512</td><td>Small</td><td>High</td></tr><tr><td>1024 × 1024</td><td>Very small</td><td>Very high</td></tr>
+ </tbody></table>
+ <p><b>Larger matrix = smaller pixels = higher resolution.</b></p>
+ <h3>Monitors: the last link</h3>
+ <p>Even a perfect image loses detail on a poor monitor. Monitors need a large matrix (many pixels) and a small pixel pitch. A large pixel pitch leaves gaps in the image information. PACS (or MYPS) reading monitors are named by their megapixels (MP = million pixels), and the biggest number gives the highest resolution.</p>
+ <table class="stack"><thead><tr><th>Monitor</th><th>Megapixels</th><th>Resolution</th><th>Use</th></tr></thead><tbody>
+  <tr><td>Low resolution</td><td>Under 3 MP</td><td>Low</td><td>General viewing</td></tr>
+  <tr><td>Standard PACS</td><td>3 MP</td><td>Adequate</td><td>General radiography (ACR minimum)</td></tr>
+  <tr><td>Specialized</td><td>5 MP</td><td>High</td><td>Mammography (federal-law minimum)</td></tr>
+ </tbody></table>
+ <div class="note"><b>Numbers to memorize</b>3 MP = ACR minimum for general radiography. 5 MP = federal-law minimum for mammography. Test monitors routinely with the <u>SMPTE test pattern</u>. A monitor that fails is removed from service and replaced.</div>
+ <div class="tq" data-t="matrix"></div>
+</div></section>
+
+<section class="band topic" id="distortion"><div class="wrap">
+ <h2>10. Distortion</h2>
+ <h3>Shape distortion</h3>
+ <div class="grid2">
+  <div class="card"><h3>Foreshortening (looks shorter)</h3><p>Caused only by <b>anatomy not parallel</b> to the IR. Fix by positioning (e.g. invert toes for the femoral neck) or by the <b>Law of Isometry</b>: angle the CR at half the angle between part and IR. A femur at 30° needs a 15° CR.</p></div>
+  <div class="card"><h3>Elongation (looks longer)</h3><p>Caused by <b>tube or IR angulation</b>. More angle gives more elongation. Fix with proper beam alignment. It happens when:</p><ul><li>the tube is perpendicular to the anatomy but <u>not</u> to the IR, or</li><li>the IR is parallel to the anatomy but the tube is angled.</li></ul></div>
+ </div>
+ <p>Shape distortion happens when the tube, IR or anatomy are out of alignment. It matters because it can misrepresent the size or position of anatomy or pathology and affect the diagnosis.</p>
+ <p>Shape distortion is sometimes used on purpose. An oblique sternum keeps the spine off the sternum and shows the joint better. The Towne view of the skull angles the tube 30° to help find fractures.</p>
+ <h3>Magnification (size) distortion</h3>
+ <p>Always present because the beam <b>diverges</b>, so the image is always bigger than the object (<b>MF &gt; 1</b>). Too much can lead to a false diagnosis of <b>cardiomegaly</b>. Anatomy near the central rays is magnified less than anatomy at the divergent edges.</p>
+ <div class="grid2">
+  <div class="card"><h3>Shadow puppet analogy</h3><p>Move the flashlight (SID) closer to your hand and the shadow grows; move it back and it shrinks. Move your hand closer to the wall (smaller OID) and the shadow shrinks.</p></div>
+  <div class="card"><h3>Movie theater analogy</h3><p>The projector (X-ray source) shines through the film (anatomy) onto a far screen (IR), so the picture is always bigger than the film. Distances decide how much bigger.</p></div>
+ </div>
+ <p>An MF of 1.5 means the image is 1.5 times larger than the real object.</p>
+ <div class="formula">MF = SID ÷ SOD = image size ÷ object size</div><br>
+ <div class="formula">Object size = image size ÷ MF</div>
+ <div class="card" style="margin-top:12px">
+  <h3>Magnification calculator</h3>
+  <div class="calc">
+   <label>SID<input type="number" id="cSID" value="75" step="1"></label>
+   <label>OID<input type="number" id="cOID" value="4" step="0.5"></label>
+   <label>Image size (cm)<input type="number" id="cImg" value="12" step="0.1"></label>
+  </div>
+  <div class="calcout" id="cOut" aria-live="polite"></div>
+  <p class="src">The ebook example: SID 75 in, OID 4 in, heart image 12 cm.</p>
+ </div>
+ <div class="tq" data-t="distortion"></div>
+</div></section>
+
+<section class="band topic" id="v-receptor"><div class="wrap">
+ <h2>11. Video: receptor errors</h2>
+ <p class="src">From the on-screen slides of the Clover Learning video (6 min).</p>
+ <p><b>Hyperdense</b> artifacts are bright/white spots or shapes that don't belong to the anatomy.</p>
+ <table class="stack"><thead><tr><th>Error</th><th>Cause and look</th><th>Correction</th></tr></thead><tbody>
+  <tr><td>Receptor damage</td><td>Physical damage to the receptor (e.g. cracked detector) gives hyperdense artifacts</td><td>Repeat the exposure with a new receptor. Remove the damaged receptor from use.</td></tr>
+  <tr><td>DEL malfunction</td><td>Dead or damaged DELs appear as hyperdense dots. <b>DR receptors only.</b> The artifact is in the <b>same place on every image</b>.</td><td>Repeat with a new receptor. Remove the damaged receptor from use.</td></tr>
+  <tr><td>Ghost images</td><td><b>CR only.</b> Incomplete erasure of the previous image looks like a double exposure. Caused by failure of the <b>CR reader</b>, not the receptor.</td><td>Repeat the exposure. Process the receptor on a <b>different reader</b>.</td></tr>
+ </tbody></table>
+ <div class="note"><b>Video quiz</b>A large white irregular artifact over the chest that is not an immobilizer, ghost or single pixel was most likely caused by <u>physical damage within the image receptor</u>.</div>
+ <div class="tq" data-t="v-receptor"></div>
+</div></section>
+
+<section class="band topic" id="v-processing"><div class="wrap">
+ <h2>12. Video: processing errors</h2>
+ <p class="src">From the on-screen slides of the Clover Learning video (7.5 min).</p>
+ <p><b>Processing errors</b> happen inside the computer while exposure information is converted into a digital image. The same chest can look right or very wrong depending on processing.</p>
+ <ol>
+  <li><b>Histogram</b>: frequency (y-axis) against exposure values from low to high (x-axis). Each body part has its own shape (abdomen vs knee).</li>
+  <li><b>Values of interest (VOI)</b>: the middle part of the histogram, which represents patient anatomy. The collimated exposure (low end) and the area outside the body (high end) are excluded.</li>
+  <li><b>Rescaling</b>: converts the <i>actual</i> histogram into the <i>expected</i> histogram for that body part.</li>
+  <li><b>LUT</b>: changes the original brightness and contrast into the desired brightness and contrast.</li>
+ </ol>
+ <div class="grid2">
+  <div class="card"><h3>Wrong protocol</h3><p>A chest processed as a <b>knee</b> gets the wrong rescaling and the wrong LUT, so it looks far too dark and contrasty.</p><p><b>Fix:</b> <u>reprocess the raw data</u> with the correct histogram protocol. No repeat exposure is needed, and adjusting in PACS is not enough.</p></div>
+  <div class="card"><h3>Incorrect collimation</h3><p>Asymmetric collimation (e.g. lateral lumbar spine with a large empty area) confuses histogram analysis, and the image comes out wrong (a gray band, poor contrast).</p><p><b>Fix:</b> reprocess to the correct VOI, or repeat with symmetrical anatomy and collimation.</p></div>
+ </div>
+ <div class="note"><b>Remember</b>Always collimate symmetrically. Video quiz: converting the original histogram into the expected histogram is called <u>rescaling</u>.</div>
+ <div class="tq" data-t="v-processing"></div>
+</div></section>
+
+<section class="band exam" id="exam1"><div class="wrap">
+ <h2>Exam 1: contrast, subject contrast and processing</h2>
+ <p>12 multiple-choice and 11 short-answer questions. Answer, then press <b>Check MCQs</b>. For short answers, write yours first, then reveal the model answer and mark yourself.</p>
+ <div id="e1"></div>
+</div></section>
+
+<section class="band exam" id="exam2" style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2>Exam 2: spatial resolution, distortion and receptor errors</h2>
+ <p>12 multiple-choice and 11 short-answer questions.</p>
+ <div id="e2"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Based on the "Contrast and Spatial Resolution" ebook and two Clover Learning videos (Receptor Errors, Processing Errors). Video notes come from what's shown on screen.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// grayscale wedge
+const wedge=$('wedge'),ww=$('ww');
+wedge.innerHTML=Array.from({length:12},()=>'<div></div>').join('');
+const drawW=()=>{const w=+ww.value,c=5.5;[...wedge.children].forEach((d,i)=>{let v=(i-c)/w+.5;v=Math.max(0,Math.min(1,v));const g=Math.round(v*255);d.style.background=`rgb(${g},${g},${g})`});
+ const n=new Set([...wedge.children].map(d=>d.style.background)).size;
+ $('wwv').textContent=w<=6?'narrow':w>=16?'wide':'medium';
+ $('ct').textContent=w<=6?'high':w>=16?'low':'medium';
+ $('gs').textContent=(w<=6?'short scale':w>=16?'long scale':'medium')+` (${n} shades)`;};
+ww.addEventListener('input',drawW);drawW();
+
+// calculator
+const calc=()=>{const sid=+$('cSID').value,oid=+$('cOID').value,img=+$('cImg').value,o=$('cOut');
+ if(!(sid>0)||oid<0||oid>=sid){o.textContent='Enter an SID larger than the OID.';return}
+ const sod=sid-oid,mf=sid/sod;o.innerHTML=`SOD = ${sid} − ${oid} = <b>${+sod.toFixed(2)}</b> &nbsp;·&nbsp; MF = ${sid} ÷ ${+sod.toFixed(2)} = <b>${mf.toFixed(3)}</b> &nbsp;·&nbsp; Actual size = ${img} ÷ ${mf.toFixed(3)} = <b>${(img/mf).toFixed(2)} cm</b>`};
+['cSID','cOID','cImg'].forEach(i=>$(i).addEventListener('input',calc));calc();
+
+const E1={mcq:[
+["A radiograph showing few shades of gray with a lot of black and white is described as:",["Low contrast, long scale","High contrast, short scale","Low contrast, short scale","High contrast, long scale"],1,"Few grays = high contrast = short scale."],
+["The relationship between contrast and grayscale is:",["Direct","Inverse","Unrelated","Equal"],1,"More contrast means a shorter grayscale."],
+["In digital radiography, the MOST important factor controlling image contrast is:",["kVp","Grid ratio","Computer processing","Collimation"],2,"Processing (histogram analysis and LUT) overrides procedural factors."],
+["Decreasing the window width will:",["Increase displayed contrast","Decrease displayed contrast","Increase brightness only","Change the stored image data"],0,"Narrower window = less gray = more contrast. Windowing never changes the file."],
+["The calibration that makes all PACS monitors show the same contrast is the:",["LUT","SMPTE pattern","GSDF","VOI"],2,"Grayscale Standard Display Function."],
+["Increasing the grid ratio will:",["Decrease contrast and decrease dose","Increase contrast and increase patient dose","Reduce scatter produced in the patient","Have no effect on contrast"],1,"Less scatter reaches the IR, but technique (dose) must go up."],
+["Increasing kVp affects contrast mainly by:",["Reducing scatter","Increasing scatter and reducing signal differences","Increasing differential attenuation","Changing the LUT"],1,"Higher kVp over-penetrates and creates more scatter fog; the effect is small in digital."],
+["Which body region has the HIGHEST subject contrast?",["Abdomen","Chest","Pelvis in an obese patient","Abdomen with ascites"],1,"Air, soft tissue and bone in the chest absorb very differently."],
+["Which condition INCREASES subject contrast?",["Pneumonia","Ascites","Pleural effusion","Pneumothorax"],3,"Air in the pleural space increases contrast; the others add fluid."],
+["The purpose of histogram analysis is to:",["Calibrate the monitor","Identify the values of interest that represent anatomy","Erase the CR plate","Change the window width"],1,"It keeps anatomy values and excludes collimated areas and raw exposure outside the body."],
+["Converting the actual histogram into the expected histogram is called:",["Histogram analysis","Rescaling","LUT conversion","Post-processing"],1,"Rescaling (video quiz)."],
+["A chest radiograph is processed under the knee protocol. The correct action is to:",["Take no action","Adjust brightness and contrast in PACS","Repeat the exposure with the correct protocol","Reprocess the raw data using the correct histogram protocol"],3,"The raw data is fine; only processing was wrong, so no repeat dose is needed."]
+],sa:[
+["Define image contrast and say why it matters.","The visible difference in brightness between two adjacent areas of the image. It decides how well the eye can see different structures, so the right amount is needed for diagnosis."],
+["Compare a short-scale and a long-scale image.","Short scale: high contrast, few grays, mostly black and white, big brightness differences. Long scale: low contrast, many grays, little black and white, similar brightness levels."],
+["Explain how grids improve contrast. Do they reduce scatter production?","Grids sit between patient and IR and absorb scatter before it reaches the receptor, which keeps the signal difference high and raises contrast. They do NOT reduce scatter production in the patient; they only remove it from the beam."],
+["Why does a larger (obese) patient have lower subject contrast?","As size increases, the amount of radiation absorbed by different areas becomes more and more similar, so the signal differences in the remnant beam shrink. Subject contrast and image contrast decrease."],
+["Name two conditions that decrease and two that increase subject contrast.","Decrease: ascites, pneumonia, pleural effusion, aspiration (also obesity). Increase: pneumothorax, COPD, bowel obstruction (also contrast media)."],
+["How does contrast media increase subject contrast? Give an example.","It changes the attenuating properties of the part, increasing the signal difference in the remnant beam. Example: barium in an enema makes the large bowel absorb more radiation than surrounding tissue, so hidden pathology becomes visible. Iodine and air are also used."],
+["What is a lookup table (LUT) and what is the operator's responsibility?","A mathematical process that converts low-contrast raw data into high-contrast image data ready for display. The operator must choose the correct protocol (e.g. chest, knee) so the correct VOI and LUT are applied."],
+["Does windowing change the image file? Explain what window width does.","No. Windowing changes only how the image is shown on the monitor. Window width controls displayed contrast: narrower = more contrast, wider = less contrast (more grays)."],
+["Explain values of interest (VOI). What parts of the histogram are excluded?","VOI are the exposure values that represent the patient's anatomy, found by histogram analysis. Values from collimated (unexposed) areas and from raw exposure outside the body are excluded from the grayscale."],
+["A lateral lumbar spine was collimated asymmetrically and the image processed badly. Give the cause and two corrections.","The large uneven unexposed area confused histogram analysis, so the wrong VOI was chosen. Corrections: reprocess the image to the correct values of interest, or repeat the exposure with symmetrical anatomy and collimation. Prevention: always collimate symmetrically."],
+["Why does subject contrast only approximately correspond to image contrast in digital imaging?","Computer processing measures the signal differences and converts the raw data to present the ideal contrast. Even when subject contrast is very low or very high, processing is the main factor setting final image contrast."]
+]};
+
+const E2={mcq:[
+["Radiographic spatial resolution is measured in:",["mAs","Line pairs per millimetre","Megapixels","Hounsfield units"],1,"lp/mm, using a line-pair test device."],
+["Which combination gives the BEST spatial resolution?",["Short SID, large OID, large focal spot","Large SID, small OID, small focal spot, no angles","Large SID, large OID, small focal spot","Short SID, small OID, angled tube"],1,"The ideal scenario stated in the ebook."],
+["Focal spot blur is calculated as:",["(Focal spot × SID) ÷ OID","(Focal spot × OID) ÷ SOD","SID ÷ SOD","Image size ÷ object size"],1,"FSB = (FSS × OID) ÷ SOD."],
+["With a 72-inch SID and 4-inch OID, the magnification factor is about:",["0.94","1.06","1.50","18"],1,"SOD = 68; MF = 72 ÷ 68 = 1.06."],
+["Foreshortening is caused by:",["Tube angulation","IR angulation","Anatomy not parallel to the image receptor","Patient movement"],2,"Foreshortening happens only when the part isn't parallel to the IR."],
+["A femur lies at 40° to the IR. Using the Law of Isometry, the CR should be angled:",["10°","20°","40°","80°"],1,"Half the angle between object and IR."],
+["Which statement about DEL size is TRUE?",["Larger DELs give higher resolution","The operator selects DEL size","Smaller DELs give higher resolution and the size cannot be changed","DEL size affects only contrast"],2,"Small DELs (e.g. 10 µm) are best; size is a permanent receptor feature."],
+["Fill factor refers to:",["Distance between DELs","The X-ray-sensitive fraction of each DEL","Number of pixels in the monitor","Size of the focal spot"],1,"A high fill factor (close to 100%) is desirable."],
+["The minimum monitor required by federal law for mammography is:",["2 MP","3 MP","5 MP","10 MP"],2,"3 MP is the ACR minimum for general radiography."],
+["As the image matrix size increases:",["Pixel size increases and resolution falls","Pixel size decreases and resolution rises","Contrast always increases","Nothing changes"],1,"Larger matrix = smaller pixels = more detail."],
+["A hyperdense dot appears in exactly the same place on every image from one DR detector. The most likely cause is:",["Ghost image","Detector element malfunction","Wrong histogram protocol","Patient jewelry"],1,"Dead/damaged DELs; DR only; same location every time."],
+["Ghost images on CR receptors are caused by:",["A cracked receptor","Dead DELs","Incomplete erasure due to CR reader failure","Too much kVp"],2,"Correction: repeat and process the receptor on a different reader."]
+],sa:[
+["Define spatial resolution and describe its relationship with blur.","The structural sharpness (detail) recorded in the image; the ability to separate two very close small objects or spaces. Sharpness and blur are inverse: high resolution = low blur."],
+["List the five categories of factors that affect spatial resolution.","1) Patient factors, 2) beam geometry (SID, OID, focal spot), 3) image receptor (DEL size, pitch, fill factor), 4) digital image (pixel and matrix size), 5) digital display (monitor pixel size, pitch, matrix)."],
+["Why does a large patient have lower spatial resolution even when the skin touches the receptor?","Extra soft/adipose tissue pushes bones and organs away from the IR, increasing the effective OID, which increases penumbra and lowers resolution."],
+["Why is a lateral cervical spine taken at a 72-inch SID?","The OID is very large in that position (shoulder distance). Increasing SID compensates by reducing blur and magnification."],
+["SID = 40 in, OID = 5 in, image of an object = 10 cm. Find SOD, MF and the actual object size.","SOD = 40 − 5 = 35 in. MF = 40 ÷ 35 = 1.14. Object size = 10 ÷ 1.14 ≈ 8.75 cm."],
+["Explain the difference between DEL pitch and fill factor, and the ideal for each.","Pitch is the distance from one DEL to the next; it should be small (small gaps). Fill factor is the fraction of each DEL that is X-ray sensitive; it should be large (near 100%). Both mean fewer gaps and more detail."],
+["Why is the display monitor important, and how is it checked?","It is the last link: even a perfect image loses detail on a monitor with few large pixels or a large pixel pitch. It is checked routinely with the SMPTE test pattern and replaced if it fails."],
+["Give two ways patient movement can be reduced. Which works for ALL movement?","Clear instructions (hold still, hold breath) and immobilization for patients who can't cooperate. Decreasing exposure time reduces all movement, voluntary and involuntary."],
+["Give two examples of shape distortion used on purpose.","Oblique sternum: shows the joint better and removes spine superimposition. Towne view of the skull: tube angled 30° to help identify skull fractures."],
+["Describe physical receptor damage: how it looks and how it is corrected.","Hyperdense (bright) artifacts from damage to the receptor. Correct by repeating the exposure with a new receptor and removing the damaged receptor from use."],
+["How can you tell a DEL malfunction from a ghost image, and how is each corrected?","DEL malfunction: DR only, hyperdense dot in the same location on every image; repeat with a new receptor and remove the damaged one. Ghost image: CR only, looks like a double exposure from incomplete erasure by a faulty reader; repeat and process on a different reader."]
+]};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const build=(id,E)=>{const root=$(id);
+ root.innerHTML='<h3 class="part">Part A: multiple choice</h3>'+E.mcq.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${esc(q[0])}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="${id}q${i}" value="${j}"><span>${'ABCD'[j]}. ${esc(o)}</span></label>`).join('')}<div class="why">${esc(q[3])}</div></div>`).join('')
+ +`<div class="bar"><button data-a="check">Check MCQs</button><button class="ghost" data-a="reset">Reset</button><span class="score" aria-live="polite"></span></div>`
+ +'<h3 class="part">Part B: short answer</h3>'+E.sa.map((q,i)=>`<div class="q sa"><p>${i+1}. ${esc(q[0])}</p><textarea rows="3" aria-label="Your answer to question ${i+1}" placeholder="Write your answer…"></textarea><div class="bar" style="margin:8px 0 0"><button class="ghost" data-a="show">Show model answer</button></div><div class="model"><b>Model answer:</b> ${esc(q[1])}</div><div class="self"><button class="ghost" data-m="1" aria-pressed="false">I got it right</button><button class="ghost" data-m="0.5" aria-pressed="false">Partly</button><button class="ghost" data-m="0" aria-pressed="false">Missed it</button></div></div>`).join('')
+ +`<div class="bar"><span class="score sascore" aria-live="polite">Short-answer self-score: 0 / ${E.sa.length}</span></div>`;
+ const sc=root.querySelector('.score'),sas=root.querySelector('.sascore');
+ const saScore=()=>{let t=0;root.querySelectorAll('.self [aria-pressed=true]').forEach(b=>t+=+b.dataset.m);sas.textContent=`Short-answer self-score: ${t} / ${E.sa.length}`};
+ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a==='check'){let s=0,un=0;root.querySelectorAll('.q[data-i]').forEach(q=>{const i=+q.dataset.i,c=E.mcq[i][2],sel=q.querySelector('input:checked');q.classList.add('done');q.querySelectorAll('.opt').forEach((l,j)=>{l.classList.toggle('right',j===c);l.classList.toggle('wrong',!!sel&&+sel.value===j&&j!==c)});if(!sel)un++;else if(+sel.value===c)s++});sc.textContent=`MCQ score: ${s} / ${E.mcq.length}`+(un?` (${un} unanswered)`:'')}
+  if(b.dataset.a==='reset'){root.querySelectorAll('.q[data-i]').forEach(q=>{q.classList.remove('done');q.querySelectorAll('.opt').forEach(l=>l.classList.remove('right','wrong'));q.querySelectorAll('input').forEach(r=>r.checked=false)});sc.textContent=''}
+  if(b.dataset.a==='show'){const m=b.closest('.q').querySelector('.model');m.classList.toggle('show');b.textContent=m.classList.contains('show')?'Hide model answer':'Show model answer'}
+  if(b.dataset.m!==undefined){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));saScore()}
+ });
+};
+build('e1',E1);build('e2',E2);
+
+const TQ={
+contrast:[
+["Image contrast is:",["The visible difference in brightness between adjacent areas","The total number of pixels in the image","The sharpness of structural edges","The amount of radiation reaching the IR"],0,"Contrast = brightness difference between neighbouring areas."],
+["An image with NO contrast would show:",["Only black and white","Very sharp edges","All structures as the same shade of gray","A short grayscale"],2,"No brightness difference means one gray level everywhere."],
+["Grayscale describes:",["The sharpness of the image","The total brightness levels visible in the image","The magnification of anatomy","The size of the pixels"],1,"Grayscale = how many brightness levels can be seen."],
+["A low-contrast image is said to have:",["A short scale","No scale","A medium scale","A long scale"],3,"Low contrast = many grays = long scale."],
+["In the radio analogy, a short scale (high contrast) is like:",["Hearing many soft, similar sounds","Hearing only the loud signal and the dead air","Hearing nothing","Hearing static only"],1,"Only the extremes (white and black) remain, so differences are sharp."]],
+factors:[
+["Procedural factors are:",["Variables the technologist controls as part of the exposure","Characteristics of the patient","Processes inside the computer","Monitor settings"],0,"e.g. kVp, grids, collimation, distances."],
+["Why do changes in kVp have only a tiny effect on contrast in digital imaging?",["kVp is fixed by the machine","Grids cancel kVp","Modern systems are highly effective at detecting signal differences","kVp only affects dose"],2,"Processing compensates for small signal differences."],
+["Scatter radiation affects the image by:",["Sharpening edges","Acting like a fog that hides anatomy and lowers contrast","Increasing magnification","Reducing patient dose"],1,"Scatter adds meaningless noise (fog)."],
+["Grids are placed:",["Between the tube and the patient","Inside the collimator","Behind the image receptor","Between the patient and the image receptor"],3,"They absorb scatter before it reaches the IR."],
+["The main reason grids are used is to:",["Increase image contrast","Reduce patient dose","Increase magnification","Decrease exposure time"],0,"Removing scatter keeps signal differences high."]],
+subject:[
+["Subject contrast is:",["Brightness set by the LUT","The size of the signal difference in the remnant beam from different tissue absorption","The window width chosen by the radiologist","The number of pixels in the image"],1,"It comes from differential attenuation in the patient."],
+["The abdomen has low subject contrast because:",["It contains a lot of air","It is always imaged at high kVp","Its organs have similar densities and absorb about the same radiation","Bones absorb most of the beam"],2,"Similar tissues give similar signals."],
+["Which condition DECREASES subject contrast in the chest?",["Pleural effusion","Pneumothorax","COPD","Air contrast"],0,"Fluid makes the lungs look like surrounding tissue."],
+["Barium increases subject contrast during an enema because:",["It reduces scatter","It lowers kVp","It removes gas from the bowel","It is denser than abdominal tissue so the bowel attenuates more"],3,"Contrast media change the attenuating properties of the part."],
+["In the chef analogy, the 'skilled chef' represents:",["The patient","Computer processing (LUT and windowing)","The X-ray tube","The grid"],1,"Processing turns similar ingredients (low subject contrast) into a high-contrast image."]],
+digital:[
+["The histogram is:",["The final displayed image","A test pattern for monitors","A graph of all exposure values (frequencies) captured by the detector","A type of grid"],2,"It is the raw exposure data plotted."],
+["Histogram analysis is also known as:",["Exposure recognition","Windowing","Rescaling","Calibration"],0,"It recognises exposure values that match anatomy."],
+["The lookup table (LUT) converts:",["High-contrast data into low-contrast data","Low-contrast raw data into high-contrast data ready for display","Pixels into DELs","Analog film into digital"],1,"That is how processing creates contrast."],
+["Windowing is usually done:",["By the technologist before exposure","By the CR reader","Automatically by the grid","In PACS, by the radiologist based on viewing preference"],3,"It is post-processing on the display."],
+["Increasing the window width will:",["Increase displayed contrast","Change the stored data","Add more grays and decrease displayed contrast","Make pixels smaller"],2,"Wider window = more shades of gray = less contrast."]],
+spatial:[
+["Spatial resolution describes:",["The structural sharpness recorded in the image","The brightness of the image","The number of grays visible","The dose to the patient"],0,"It is the detail recorded."],
+["An image with LOW spatial resolution looks:",["Very bright","Very high contrast","Very small","Blurry, with edges that aren't sharp"],3,"Low resolution = high blur."],
+["An image can have good spatial resolution but hidden detail because of:",["A small focal spot","Scatter or poor contrast","A large SID","A large matrix"],1,"Recorded detail is not always visible detail."],
+["Spatial resolution is determined by:",["Measuring the window width","Counting monitor pixels only","Finding the smallest line pairs that can be told apart on a test device","Measuring kVp"],2,"Expressed in lp/mm."],
+["Which is NOT one of the five factor groups for spatial resolution?",["Image receptor factors","Digital display factors","Patient factors","Grid ratio"],3,"Grid ratio affects contrast, not the five resolution groups."]],
+patient:[
+["Which projection gives the sharpest image of the heart?",["AP chest","PA chest","Lateral chest at 40 in","AP lordotic"],1,"PA puts the heart closest to the IR (smallest OID)."],
+["Increasing the OID causes:",["More penumbra and more magnification","Less penumbra and less magnification","More contrast only","No change"],0,"More room for the beam to diverge."],
+["A swollen sprained ankle lowers spatial resolution because it:",["Increases subject contrast","Needs a grid","Increases the OID","Reduces kVp"],2,"The part can't lie flat against the IR."],
+["For an infant who cannot follow instructions, movement is controlled by:",["Increasing SID","Using a larger focal spot","Using a grid","Manual immobilization (and short exposure time)"],3,"Instructions don't work, so immobilize."],
+["Decreasing exposure time reduces motion blur because:",["It reduces scatter","There is less time for movement to create blur","It reduces OID","It increases SID"],1,"Works for voluntary and involuntary motion."]],
+geometry:[
+["SID is the distance from:",["The X-ray tube to the image receptor","The object to the image receptor","The tube to the object","The grid to the IR"],0,"Source to image distance."],
+["The effective focal spot size is set by:",["The grid ratio","The SID","Selecting the small or large filament","The window width"],2,"Small filament = small focal spot."],
+["The small focal spot can't be used for large exposures because:",["It increases magnification","It has a lower heat capacity","It increases scatter","It blurs the image"],1,"It would overheat on large body parts."],
+["Angling the tube, part or IR reduces spatial resolution because it:",["Reduces kVp","Shortens SID","Lowers contrast","Effectively increases the OID"],3,"The beam travels further to the IR, so blur rises."],
+["Focal spot 1.2 mm, SID 40 in, OID 4 in. The focal spot blur is about:",["0.12 mm","0.10 mm","0.13 mm","0.48 mm"],2,"SOD = 36; blur = (1.2 × 4) ÷ 36 = 0.133 mm."]],
+receptor:[
+["Detector elements (DELs) are:",["Tiny detectors in the receptor matrix that measure the remnant beam","Pixels on the monitor","Lead strips in a grid","Parts of the X-ray tube"],0,"The receptor is a matrix of DELs."],
+["If a fracture line is smaller than a DEL:",["It appears magnified","It appears darker","The detail may be lost because the signal is averaged","It causes a ghost image"],2,"The DEL averages it with surrounding radiation."],
+["A large DEL pitch causes:",["Higher spatial resolution","Large gaps, missing detail and lower resolution","More contrast","Less dose"],1,"Pitch should be small."],
+["A small fill factor means:",["Most of the DEL measures X-rays","Higher resolution","Lower patient dose","Only a small part of the DEL measures X-rays, so detail is lost"],3,"A fill factor near 100% is best."],
+["Which receptor factor can the operator change?",["DEL size","DEL pitch","None of them","Fill factor"],2,"All three are permanent features of the receptor."]],
+matrix:[
+["The three matrices in radiography are:",["Grid, tube and collimator","Image receptor, digital image and monitor","Histogram, LUT and window","SID, OID and SOD"],1,"DELs, image pixels and monitor pixels."],
+["Each pixel in the image displays:",["One shade of gray (one brightness level)","Many shades of gray","A full colour range","Only black or white"],0,"Its gray matches the radiation absorbed there."],
+["A 40 × 40 matrix produces:",["Very small pixels and high resolution","Better contrast","No change in detail","Very large pixels and very low resolution"],3,"Small matrix = big pixels = lost detail."],
+["The ACR minimum monitor for general radiography is:",["1 MP","2 MP","3 MP","5 MP"],2,"5 MP is the federal minimum for mammography."],
+["A PACS monitor fails its SMPTE spatial resolution check. You should:",["Increase its brightness","Remove it from service and replace it","Use it only for mammography","Recalibrate the GSDF and keep using it"],1,"A failed monitor is removed and replaced."]],
+distortion:[
+["The two types of distortion are:",["Magnification (size) and shape","Contrast and grayscale","Blur and noise","Ghosting and fog"],0,"Shape = foreshortening or elongation."],
+["The magnification factor is always greater than 1 because:",["The grid enlarges the image","The monitor zooms the image","The beam diverges, so the image is larger than the object","The OID is always zero"],2,"Divergence makes the shadow bigger than the object."],
+["Elongation occurs when:",["The anatomy is not parallel to the IR","The tube is perpendicular to the anatomy but not to the IR","The SID is increased","The focal spot is small"],1,"Tube or IR angulation causes elongation."],
+["Inverting the toes for hip imaging:",["Increases magnification","Causes elongation","Reduces contrast","Makes the femoral neck parallel to the IR and avoids foreshortening"],3,"It rotates the femur into position."],
+["An image measures 15 cm with an MF of 1.25. The real object size is:",["18.75 cm","13.75 cm","12 cm","16.25 cm"],2,"Object = image ÷ MF = 15 ÷ 1.25 = 12 cm."]],
+"v-receptor":[
+["A hyperdense artifact appears on the image as:",["A bright/white area","A dark/black area","A blurry edge","A gray band"],0,"Hyperdense = bright."],
+["Detector element malfunction applies to:",["CR receptors only","DR receptors only","Film only","All monitors"],1,"Dead or damaged DELs are a DR problem."],
+["The key clue for a DEL malfunction is that the artifact:",["Looks like a double exposure","Appears only on chest images","Moves around between images","Is in the same location on every image"],3,"Same detector, same dead DEL, same spot."],
+["Ghost images on CR receptors are caused by:",["A cracked detector","Dead DELs","Incomplete erasure of the previous image","Wrong LUT"],2,"Caused by failure of the CR reader, not the receptor."],
+["A receptor is physically damaged. The correct action is:",["Repeat with a new receptor and remove the damaged one from use","Reprocess the raw data","Adjust contrast in PACS","Process on a different reader"],0,"The damage would appear again on every exposure."]],
+"v-processing":[
+["Processing errors happen:",["During patient positioning","Inside the computer when exposure information is converted into a digital image","In the X-ray tube","On the monitor only"],1,"They are computer-side errors."],
+["On the histogram, the x-axis and y-axis show:",["Pixel size and matrix","Window width and level","Exposure values (x) and frequency (y)","Time and kVp"],2,"Exposure values run from low to high."],
+["Which values are EXCLUDED from the values of interest?",["Collimated exposure and exposure outside the body","Bone values","Soft tissue values","Lung values"],0,"VOI represent only patient anatomy."],
+["The LUT step changes:",["The actual histogram into the expected histogram","The window width in PACS","The collimation","The original brightness and contrast into the desired brightness and contrast"],3,"Rescaling handles the histogram; the LUT sets final brightness/contrast."],
+["To prevent collimation-related processing errors you should:",["Always use the largest field","Always collimate symmetrically","Always use a grid","Always process as chest"],1,"Asymmetric collimation confuses histogram analysis."]]
+};
+document.querySelectorAll('.tq').forEach(box=>{const t=box.dataset.t,L=TQ[t];if(!L)return;
+ box.innerHTML=`<h3 class="part">Quick check: 5 questions</h3>`+L.map((q,i)=>`<div class="q" data-i="${i}"><p>${i+1}. ${esc(q[0])}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="tq-${t}-${i}" value="${j}"><span>${'ABCD'[j]}. ${esc(o)}</span></label>`).join('')}<div class="why">${esc(q[3])}</div></div>`).join('')+`<div class="bar"><button data-a="check">Check answers</button><button class="ghost" data-a="reset">Reset</button><span class="score" aria-live="polite"></span></div>`;
+ const sc=box.querySelector('.score');
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const qs=box.querySelectorAll('.q');
+  if(b.dataset.a==='check'){let s=0,un=0;qs.forEach(q=>{const i=+q.dataset.i,c=L[i][2],sel=q.querySelector('input:checked');q.classList.add('done');q.querySelectorAll('.opt').forEach((l,j)=>{l.classList.toggle('right',j===c);l.classList.toggle('wrong',!!sel&&+sel.value===j&&j!==c)});if(!sel)un++;else if(+sel.value===c)s++});sc.textContent=`${s} / ${L.length}`+(un?` (${un} unanswered)`:'')}
+  if(b.dataset.a==='reset'){qs.forEach(q=>{q.classList.remove('done');q.querySelectorAll('.opt').forEach(l=>l.classList.remove('right','wrong'));q.querySelectorAll('input').forEach(r=>r.checked=false)});sc.textContent=''}
+ });
+});
+}
+</script>
+</body>
+</html>
